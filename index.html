@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0908">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>TradeChain — Digital Gold Marketplace</title>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiVHJhZGVDaGFpbiIsInNob3J0X25hbWUiOiJUcmFkZUNoYWluIiwiZGVzY3JpcHRpb24iOiJBZnJpY2FuIERpZ2l0YWwgR29sZCBNYXJrZXRwbGFjZSIsInN0YXJ0X3VybCI6Ii8iLCJkaXNwbGF5Ijoic3RhbmRhbG9uZSIsImJhY2tncm91bmRfY29sb3IiOiIjMGEwOTA4IiwidGhlbWVfY29sb3IiOiIjZThhMDIwIiwib3JpZW50YXRpb24iOiJwb3J0cmFpdCJ9">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--bg:#0a0908;--bg2:#111010;--card:#171614;--card2:#1e1c18;--border:#2a2720;--accent:#e8a020;--accent2:#c4880a;--gold:#ffd700;--gold2:#ffa500;--gold3:#b8860b;--gold-glow:rgba(255,215,0,0.12);--success:#10b981;--danger:#ef4444;--fg:#f0ebe0;--fg2:#c8c0b0;--fg3:#888070;--fg4:#555040}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-size:16px;overflow:hidden;height:100%}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--fg);height:100%;overflow:hidden;position:fixed;width:100%}
+h1,h2,h3,h4,h5{font-family:'Space Grotesk',sans-serif}
+input,select,textarea,button{font-family:inherit}
+::-webkit-scrollbar{width:0;height:0}
+
+/* App Shell */
+#app{height:100%;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:80px;transition:transform .3s ease,opacity .3s ease;will-change:transform,opacity}
+.screen.hidden{transform:translateX(100%);opacity:0;pointer-events:none}
+.screen.slide-out{transform:translateX(-30%);opacity:0;pointer-events:none}
+
+/* Bottom Nav */
+#bottomNav{position:absolute;bottom:0;left:0;right:0;height:68px;background:rgba(10,9,8,0.95);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:none;color:var(--fg4);font-size:10px;padding:6px 0;cursor:pointer;transition:color .15s}
+.nav-btn i{font-size:20px}
+.nav-btn.active{color:var(--accent)}
+.nav-btn.center-btn{position:relative;top:-16px}
+.nav-btn.center-btn .center-circle{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(255,215,0,0.3)}
+.nav-btn.center-btn .center-circle i{font-size:22px;color:#1a1000}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.card:active{background:var(--card2)}
+
+/* Buttons */
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#1a1000;font-weight:700;border:none;border-radius:12px;padding:14px 24px;cursor:pointer;font-size:15px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,box-shadow .15s;font-family:'Space Grotesk',sans-serif}
+.btn-gold:active{transform:scale(0.97)}
+.btn-gold:disabled{opacity:0.5;pointer-events:none}
+.btn-outline{background:transparent;color:var(--accent);border:1px solid rgba(232,160,32,0.3);border-radius:12px;padding:12px 20px;cursor:pointer;font-size:14px;transition:background .15s}
+.btn-outline:active{background:var(--gold-glow)}
+.btn-ghost{background:transparent;color:var(--fg3);border:1px solid var(--border);border-radius:12px;padding:12px 20px;cursor:pointer;font-size:14px}
+
+/* Inputs */
+.input{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px 16px;color:var(--fg);font-size:16px;width:100%;outline:none;transition:border-color .15s}
+.input:focus{border-color:var(--accent)}
+.input::placeholder{color:var(--fg4)}
+select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23555040' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+select.input option{background:var(--card);color:var(--fg)}
+textarea.input{resize:none;min-height:80px}
+
+/* OTP Digits */
+.otp-grid{display:flex;gap:8px;justify-content:center}
+.otp-digit{width:48px;height:58px;text-align:center;font-size:24px;font-weight:700;background:var(--bg2);border:1px solid var(--border);border-radius:12px;color:var(--fg);outline:none;font-family:'Space Grotesk',sans-serif}
+.otp-digit:focus{border-color:var(--accent)}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.03em}
+.badge-product{background:rgba(59,130,246,0.12);color:#60a5fa}
+.badge-service{background:rgba(168,85,247,0.12);color:#c084fc}
+.badge-trade{background:rgba(16,185,129,0.12);color:#34d399}
+
+/* Toast */
+#toastBox{position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:9999;width:calc(100% - 32px);max-width:400px;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{padding:14px 18px;border-radius:12px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px;pointer-events:auto;animation:toastIn .3s ease,toastOut .3s ease 2.7s forwards;backdrop-filter:blur(12px)}
+.toast-success{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.25);color:#34d399}
+.toast-error{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.25);color:#f87171}
+.toast-info{background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.2);color:var(--gold)}
+@keyframes toastIn{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-10px)}}
+
+/* Gold text */
+.gold-text{background:linear-gradient(135deg,var(--gold),var(--gold2),var(--gold3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+
+/* Listing card */
+.listing-card{transition:transform .15s}
+.listing-card:active{transform:scale(0.98)}
+
+/* Spinner */
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Safe area padding */
+.safe-top{padding-top:max(12px,env(safe-area-inset-top))}
+
+/* Quick amount btn */
+.qa-btn{padding:14px 8px;border-radius:12px;border:1px solid var(--border);background:rgba(255,215,0,0.02);cursor:pointer;text-align:center;color:var(--fg);transition:all .12s}
+.qa-btn:active,.qa-btn.sel{border-color:rgba(255,215,0,0.4);background:rgba(255,215,0,0.06)}
+
+/* Modal overlay */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.modal-bg.open{opacity:1;pointer-events:auto}
+.modal-sheet{background:var(--bg2);border:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;padding:20px;transform:translateY(100%);transition:transform .3s ease}
+.modal-bg.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:36px;height:4px;border-radius:2px;background:var(--fg4);margin:0 auto 16px}
+
+/* Pulse */
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--success);position:relative}
+.pulse::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1.5px solid var(--success);animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:0;transform:scale(.8)}50%{opacity:.5;transform:scale(1.3)}}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- TOAST -->
+  <div id="toastBox"></div>
+
+  <!-- ========== SPLASH SCREEN ========== -->
+  <div class="screen safe-top" id="splashScreen" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;">
+    <div style="width:80px;height:80px;border-radius:22px;background:linear-gradient(135deg,var(--gold),var(--gold2),var(--gold3));display:flex;align-items:center;justify-content:center;margin-bottom:24px;box-shadow:0 8px 40px rgba(255,215,0,0.2);">
+      <i class="fa-solid fa-link" style="font-size:36px;color:#1a1000;"></i>
+    </div>
+    <h1 style="font-size:28px;font-weight:700;margin-bottom:8px;">TradeChain</h1>
+    <p style="color:var(--fg3);font-size:14px;line-height:1.5;max-width:280px;margin-bottom:40px;">Digital gold marketplace for African communities. Trade products and services backed by real gold.</p>
+    <button class="btn-gold" style="max-width:280px;" onclick="goScreen('loginScreen')">
+      Get Started <i class="fa-solid fa-arrow-right" style="font-size:13px;"></i>
+    </button>
+    <p style="color:var(--fg4);font-size:11px;margin-top:20px;">Secured by Base Network</p>
+  </div>
+
+  <!-- ========== LOGIN SCREEN ========== -->
+  <div class="screen hidden safe-top" id="loginScreen" style="padding:24px 20px;">
+    <!-- Step 1: Phone -->
+    <div id="loginStep1">
+      <button onclick="goScreen('splashScreen')" style="background:none;border:none;color:var(--fg3);font-size:14px;padding:8px 0;margin-bottom:24px;cursor:pointer;"><i class="fa-solid fa-arrow-left"></i></button>
+      <h2 style="font-size:24px;font-weight:700;margin-bottom:6px;">Enter your phone</h2>
+      <p style="color:var(--fg3);font-size:13px;margin-bottom:32px;">We'll send a 6-digit code to verify it's you</p>
+      <div style="display:flex;gap:8px;margin-bottom:24px;">
+        <select class="input" id="countryCode" style="width:100px;flex-shrink:0;padding:14px 8px;">
+          <option value="+234">🇳🇬 +234</option>
+          <option value="+254">🇰🇪 +254</option>
+          <option value="+233">🇬🇭 +233</option>
+          <option value="+27">🇿🇦 +27</option>
+          <option value="+255">🇹🇿 +255</option>
+          <option value="+256">🇺🇬 +256</option>
+          <option value="+250">🇷🇼 +250</option>
+          <option value="+260">🇿🇲 +260</option>
+          <option value="+263">🇿🇼 +263</option>
+          <option value="+243">🇨🇩 +243</option>
+          <option value="+225">🇨🇮 +225</option>
+          <option value="+237">🇨🇲 +237</option>
+        </select>
+        <input type="tel" class="input" id="phoneInput" placeholder="801 234 5678" style="flex:1;" oninput="this.value=this.value.replace(/[^0-9 ]/g,'')">
+      </div>
+      <button class="btn-gold" onclick="requestOTP()">Continue</button>
+      <button onclick="showAdvancedWallet()" style="background:none;border:none;color:var(--fg4);font-size:12px;cursor:pointer;margin-top:20px;display:block;width:100%;text-align:center;text-decoration:underline;">I have a crypto wallet</button>
+    </div>
+
+    <!-- Step 2: OTP -->
+    <div id="loginStep2" style="display:none;">
+      <button onclick="backToPhone()" style="background:none;border:none;color:var(--fg3);font-size:14px;padding:8px 0;margin-bottom:24px;cursor:pointer;"><i class="fa-solid fa-arrow-left"></i></button>
+      <h2 style="font-size:24px;font-weight:700;margin-bottom:6px;">Enter the code</h2>
+      <p style="color:var(--fg3);font-size:13px;margin-bottom:8px;">Sent to <strong id="displayPhone" style="color:var(--fg2);"></strong></p>
+      <div class="otp-grid" style="margin:24px 0;" id="otpGrid">
+        <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,0)" onkeydown="otpBack(event,this,0)">
+        <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,1)" onkeydown="otpBack(event,this,1)">
+        <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,2)" onkeydown="otpBack(event,this,2)">
+        <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,3)" onkeydown="otpBack(event,this,3)">
+        <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,4)" onkeydown="otpBack(event,this,4)">
+        <input type="text" maxlength="1" class="otp-digit" oninput="otpNext(this,5)" onkeydown="otpBack(event,this,5)">
+      </div>
+      <button class="btn-gold" onclick="verifyOTP()">Verify</button>
+      <div style="text-align:center;margin-top:20px;">
+        <span style="font-size:13px;color:var(--fg4);">Didn't get it? </span>
+        <button id="resendBtn" style="background:none;border:none;color:var(--accent);font-size:13px;font-weight:600;cursor:pointer;" onclick="resendOTP()">Resend</button>
+        <span id="resendTimer" style="font-size:12px;color:var(--fg4);display:none;"></span>
+      </div>
+    </div>
+
+    <!-- Step 3: PIN -->
+    <div id="loginStep3" style="display:none;">
+      <h2 style="font-size:24px;font-weight:700;margin-bottom:6px;text-align:center;">Set your PIN</h2>
+      <p style="color:var(--fg3);font-size:13px;margin-bottom:32px;text-align:center;">6-digit PIN to secure your wallet</p>
+      <div style="width:64px;height:64px;border-radius:50%;background:var(--gold-glow);border:2px solid rgba(255,215,0,0.2);margin:0 auto 24px;display:flex;align-items:center;justify-content:center;">
+        <i class="fa-solid fa-lock" style="color:var(--gold);font-size:24px;"></i>
+      </div>
+      <div class="otp-grid" style="margin-bottom:24px;" id="pinGrid">
+        <input type="password" maxlength="1" class="otp-digit" oninput="otpNext(this,0)" onkeydown="otpBack(event,this,0)">
+        <input type="password" maxlength="1" class="otp-digit" oninput="otpNext(this,1)" onkeydown="otpBack(event,this,1)">
+        <input type="password" maxlength="1" class="otp-digit" oninput="otpNext(this,2)" onkeydown="otpBack(event,this,2)">
+        <input type="password" maxlength="1" class="otp-digit" oninput="otpNext(this,3)" onkeydown="otpBack(event,this,3)">
+        <input type="password" maxlength="1" class="otp-digit" oninput="otpNext(this,4)" onkeydown="otpBack(event,this,4)">
+        <input type="password" maxlength="1" class="otp-digit" oninput="otpNext(this,5)" onkeydown="otpBack(event,this,5)">
+      </div>
+      <button class="btn-gold" onclick="setPin()">Create Wallet</button>
+    </div>
+  </div>
+
+  <!-- ========== HOME SCREEN ========== -->
+  <div class="screen hidden safe-top" id="homeScreen" style="padding:12px 16px;">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div>
+        <p style="font-size:12px;color:var(--fg4);">Welcome back</p>
+        <h2 style="font-size:20px;font-weight:700;" id="homeUserName">Trader</h2>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <div style="display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:20px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.15);">
+          <div class="pulse" style="width:6px;height:6px;"></div>
+          <span style="font-size:11px;color:#34d399;">Base</span>
+        </div>
+        <button onclick="goScreen('profileScreen')" style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;color:#0a0a0f;font-size:15px;font-family:'Space Grotesk';" id="avatarBtn">T</button>
+      </div>
+    </div>
+
+    <!-- Gold Balance Mini -->
+    <div class="card" style="padding:16px;margin-bottom:16px;background:linear-gradient(135deg,#14120a,#1a1608);border-color:rgba(255,215,0,0.1);cursor:pointer;" onclick="goScreen('walletScreen')">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <p style="font-size:11px;color:var(--fg4);text-transform:uppercase;letter-spacing:.08em;">Your Gold</p>
+          <p class="gold-text" style="font-size:26px;font-weight:700;font-family:'Space Grotesk';margin:4px 0;" id="homeGoldBal">0 mg</p>
+          <p style="font-size:12px;color:var(--fg3);" id="homeGoldLocal">₦0</p>
+        </div>
+        <div style="width:44px;height:44px;border-radius:50%;background:var(--gold-glow);border:2px solid rgba(255,215,0,0.15);display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="url(#gg)"/><text x="20" y="26" text-anchor="middle" fill="#4a3000" font-size="16" font-weight="bold">Au</text><defs><linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFD700"/><stop offset="100%" stop-color="#B8860B"/></linearGradient></defs></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div style="position:relative;margin-bottom:12px;">
+      <i class="fa-solid fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--fg4);font-size:14px;"></i>
+      <input type="text" class="input" style="padding-left:40px;padding:12px 16px 12px 40px;font-size:14px;" placeholder="Search products, services..." id="searchInput" oninput="filterListings()">
+    </div>
+
+    <!-- Filter tabs -->
+    <div style="display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;" id="filterTabs">
+      <button class="tab-a active" data-f="all" onclick="setFilter(this,'all')">All</button>
+      <button class="tab-a" data-f="product" onclick="setFilter(this,'product')">Products</button>
+      <button class="tab-a" data-f="service" onclick="setFilter(this,'service')">Services</button>
+      <button class="tab-a" data-f="trade" onclick="setFilter(this,'trade')">Trades</button>
+    </div>
+    <style>.tab-a{padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;color:var(--fg3);cursor:pointer;border:1px solid transparent;background:none;white-space:nowrap;transition:all .12s}.tab-a.active{color:var(--accent);background:var(--gold-glow);border-color:rgba(232,160,32,0.2)}</style>
+
+    <!-- Listings -->
+    <div id="listingsContainer" style="display:flex;flex-direction:column;gap:12px;"></div>
+    <div id="emptyState" style="display:none;text-align:center;padding:48px 0;">
+      <i class="fa-solid fa-box-open" style="font-size:40px;color:var(--fg4);"></i>
+      <p style="color:var(--fg3);margin-top:12px;font-size:14px;">Nothing found</p>
+    </div>
+  </div>
+
+  <!-- ========== COMMUNITIES SCREEN ========== -->
+  <div class="screen hidden safe-top" id="commScreen" style="padding:12px 16px;">
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:4px;">Communities</h2>
+    <p style="color:var(--fg3);font-size:13px;margin-bottom:20px;">Join a community to trade with its members</p>
+    <div id="commGrid" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <div id="commDetail" style="display:none;margin-top:16px;"></div>
+  </div>
+
+  <!-- ========== WALLET SCREEN ========== -->
+  <div class="screen hidden safe-top" id="walletScreen" style="padding:12px 16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <h2 style="font-size:22px;font-weight:700;">Wallet</h2>
+      <button onclick="showTopUp()" class="btn-outline" style="padding:8px 16px;font-size:12px;"><i class="fa-solid fa-plus" style="font-size:11px;"></i> Add Gold</button>
+    </div>
+
+    <!-- Balance Card -->
+    <div class="card" style="padding:24px;margin-bottom:16px;background:linear-gradient(145deg,#14120a,#1a1608);border-color:rgba(255,215,0,0.12);">
+      <p style="font-size:11px;color:var(--fg4);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;">Gold Balance</p>
+      <p class="gold-text" style="font-size:36px;font-weight:700;font-family:'Space Grotesk';" id="walletGold">0 mg</p>
+      <p style="font-size:14px;color:var(--fg3);margin:4px 0 16px;" id="walletGoldGrams">0.000 grams</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="background:rgba(255,215,0,0.04);border-radius:10px;padding:12px;">
+          <p style="font-size:10px;color:var(--fg4);">Local Value</p>
+          <p style="font-size:16px;font-weight:700;font-family:'Space Grotesk';margin-top:2px;" id="walletLocal">₦0</p>
+        </div>
+        <div style="background:rgba(255,215,0,0.04);border-radius:10px;padding:12px;">
+          <p style="font-size:10px;color:var(--fg4);">USD Value</p>
+          <p style="font-size:16px;font-weight:700;font-family:'Space Grotesk';margin-top:2px;" id="walletUsd">$0.00</p>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:14px;">
+        <div class="pulse" style="width:6px;height:6px;"></div>
+        <span style="font-size:11px;color:var(--success);">100% backed by physical gold</span>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">
+      <button onclick="showTopUp()" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 8px;cursor:pointer;text-align:center;color:var(--fg);">
+        <i class="fa-solid fa-arrow-down" style="color:var(--success);font-size:18px;display:block;margin-bottom:6px;"></i>
+        <span style="font-size:11px;color:var(--fg3);">Receive</span>
+      </button>
+      <button onclick="showSend()" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 8px;cursor:pointer;text-align:center;color:var(--fg);">
+        <i class="fa-solid fa-arrow-up" style="color:var(--accent);font-size:18px;display:block;margin-bottom:6px;"></i>
+        <span style="font-size:11px;color:var(--fg3);">Send</span>
+      </button>
+      <button onclick="goScreen('reserveScreen')" style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 8px;cursor:pointer;text-align:center;color:var(--fg);">
+        <i class="fa-solid fa-shield-halved" style="color:var(--gold);font-size:18px;display:block;margin-bottom:6px;"></i>
+        <span style="font-size:11px;color:var(--fg3);">Reserve</span>
+      </button>
+    </div>
+
+    <!-- Transactions -->
+    <h3 style="font-size:16px;font-weight:600;margin-bottom:12px;">Recent Activity</h3>
+    <div id="walletTxList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <!-- ========== PROFILE SCREEN ========== -->
+  <div class="screen hidden safe-top" id="profileScreen" style="padding:12px 16px;">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#0a0a0f;font-family:'Space Grotesk';" id="profileAvatar">T</div>
+      <h2 style="font-size:20px;font-weight:700;" id="profileName">Trader</h2>
+      <p style="font-size:12px;color:var(--fg4);font-family:'Space Grotesk';" id="profileAddr">0x0000...0000</p>
+    </div>
+    <div class="card" style="padding:4px 0;margin-bottom:16px;">
+      <button class="profile-row" onclick="goScreen('myListingsScreen')"><i class="fa-solid fa-tag"></i><span>My Listings</span><i class="fa-solid fa-chevron-right" style="margin-left:auto;color:var(--fg4);font-size:12px;"></i></button>
+      <button class="profile-row" onclick="goScreen('historyScreen')"><i class="fa-solid fa-clock-rotate-left"></i><span>Transaction History</span><i class="fa-solid fa-chevron-right" style="margin-left:auto;color:var(--fg4);font-size:12px;"></i></button>
+      <button class="profile-row" onclick="goScreen('reserveScreen')"><i class="fa-solid fa-shield-halved"></i><span>Gold Reserve Proof</span><i class="fa-solid fa-chevron-right" style="margin-left:auto;color:var(--fg4);font-size:12px;"></i></button>
+      <button class="profile-row" onclick="showCurrencyPicker()"><i class="fa-solid fa-coins"></i><span>Display Currency</span><span style="margin-left:auto;color:var(--accent);font-size:13px;font-weight:600;" id="profileCurrency">NGN</span></button>
+    </div>
+    <style>.profile-row{display:flex;align-items:center;gap:14px;width:100%;padding:14px 18px;background:none;border:none;color:var(--fg);font-size:14px;cursor:pointer;text-align:left;border-bottom:1px solid var(--border)}.profile-row:last-child{border-bottom:none}.profile-row i:first-child{width:20px;text-align:center;color:var(--fg3);}</style>
+    <button onclick="logout()" style="width:100%;padding:14px;border-radius:12px;border:1px solid rgba(239,68,68,0.2);background:rgba(239,68,68,0.06);color:#f87171;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px;"><i class="fa-solid fa-right-from-bracket" style="margin-right:8px;"></i>Logout</button>
+    <p style="text-align:center;font-size:10px;color:var(--fg4);margin-top:24px;">TradeChain v1.0 — Base Network</p>
+  </div>
+
+  <!-- ========== MY LISTINGS SCREEN ========== -->
+  <div class="screen hidden safe-top" id="myListingsScreen" style="padding:12px 16px;">
+    <button onclick="goScreen('profileScreen')" style="background:none;border:none;color:var(--fg3);font-size:14px;padding:8px 0;margin-bottom:12px;cursor:pointer;"><i class="fa-solid fa-arrow-left"></i></button>
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:16px;">My Listings</h2>
+    <div id="myListingsGrid" style="display:flex;flex-direction:column;gap:10px;"></div>
+    <div id="myListingsEmpty" style="display:none;text-align:center;padding:40px 0;">
+      <i class="fa-solid fa-store" style="font-size:36px;color:var(--fg4);"></i>
+      <p style="color:var(--fg3);margin-top:12px;font-size:14px;">You haven't listed anything yet</p>
+      <button class="btn-gold" style="max-width:200px;margin:16px auto 0;" onclick="showCreate()">Create Listing</button>
+    </div>
+  </div>
+
+  <!-- ========== HISTORY SCREEN ========== -->
+  <div class="screen hidden safe-top" id="historyScreen" style="padding:12px 16px;">
+    <button onclick="goScreen('profileScreen')" style="background:none;border:none;color:var(--fg3);font-size:14px;padding:8px 0;margin-bottom:12px;cursor:pointer;"><i class="fa-solid fa-arrow-left"></i></button>
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:16px;">History</h2>
+    <div id="historyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <!-- ========== RESERVE SCREEN ========== -->
+  <div class="screen hidden safe-top" id="reserveScreen" style="padding:12px 16px;">
+    <button onclick="goBack()" style="background:none;border:none;color:var(--fg3);font-size:14px;padding:8px 0;margin-bottom:12px;cursor:pointer;"><i class="fa-solid fa-arrow-left"></i></button>
+    <h2 style="font-size:22px;font-weight:700;margin-bottom:4px;">Gold Reserve</h2>
+    <p style="color:var(--fg3);font-size:13px;margin-bottom:20px;">Every DGOLD is backed by physical gold</p>
+    <div class="card" style="padding:20px;margin-bottom:16px;border-color:rgba(255,215,0,0.12);background:linear-gradient(145deg,#14120a,#1a1608);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <span style="font-size:13px;color:var(--fg3);">Backing Ratio</span>
+        <span style="font-size:22px;font-weight:700;color:var(--success);font-family:'Space Grotesk';">100.00%</span>
+      </div>
+      <div style="height:8px;background:var(--bg);border-radius:4px;overflow:hidden;"><div style="height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:4px;"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+        <div><p style="font-size:10px;color:var(--fg4);">Total Tokens</p><p style="font-weight:700;font-family:'Space Grotesk';" id="resSupply">22,000 mg</p></div>
+        <div><p style="font-size:10px;color:var(--fg4);">Gold in Vault</p><p style="font-weight:700;font-family:'Space Grotesk';color:var(--gold);" id="resGold">22,000 mg</p></div>
+        <div><p style="font-size:10px;color:var(--fg4);">Vault Location</p><p style="font-weight:700;font-size:13px;">Brink's, Lagos</p></div>
+        <div><p style="font-size:10px;color:var(--fg4);">Last Audit</p><p style="font-weight:700;font-size:13px;">Mar 2025</p></div>
+      </div>
+    </div>
+    <h3 style="font-size:16px;font-weight:600;margin-bottom:12px;">Vault Deposits</h3>
+    <div id="vaultLog" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="card" style="padding:14px;display:flex;justify-content:space-between;align-items:center;">
+        <div><p style="font-size:14px;font-weight:600;">22.0g Gold</p><p style="font-size:11px;color:var(--fg4);">Brink's Lagos — Jan 15, 2025</p><p style="font-size:10px;color:var(--fg4);">Receipt: BG-2025-001</p></div>
+        <span class="badge" style="background:rgba(16,185,129,0.12);color:#34d399;">Audited</span>
+      </div>
+      <div class="card" style="padding:14px;display:flex;justify-content:space-between;align-items:center;">
+        <div><p style="font-size:14px;font-weight:600;">5.0g Gold</p><p style="font-size:11px;color:var(--fg4);">G4S Accra — Feb 20, 2025</p><p style="font-size:10px;color:var(--fg4);">Receipt: G4S-2025-044</p></div>
+        <span class="badge" style="background:rgba(245,158,11,0.12);color:#fbbf24;">Pending</span>
+      </div>
+    </div>
+    <div class="card" style="padding:14px;margin-top:16px;display:flex;align-items:center;gap:12px;">
+      <i class="fa-solid fa-file-pdf" style="color:#ef4444;font-size:20px;"></i>
+      <div style="flex:1;"><p style="font-size:14px;font-weight:500;">Q1 2025 Audit Report</p><p style="font-size:11px;color:var(--fg4);">27g verified by Deloitte Nigeria</p></div>
+      <button class="btn-outline" style="padding:6px 12px;font-size:11px;" onclick="toast('Report downloaded','info')">View</button>
+    </div>
+  </div>
+
+  <!-- ========== BOTTOM NAV ========== -->
+  <nav id="bottomNav">
+    <button class="nav-btn active" data-s="homeScreen" onclick="navTo(this,'homeScreen')"><i class="fa-solid fa-store"></i><span>Market</span></button>
+    <button class="nav-btn" data-s="commScreen" onclick="navTo(this,'commScreen')"><i class="fa-solid fa-users"></i><span>Groups</span></button>
+    <button class="nav-btn center-btn" onclick="showCreate()"><div class="center-circle"><i class="fa-solid fa-plus"></i></div></button>
+    <button class="nav-btn" data-s="walletScreen" onclick="navTo(this,'walletScreen')"><i class="fa-solid fa-wallet"></i><span>Gold</span></button>
+    <button class="nav-btn" data-s="profileScreen" onclick="navTo(this,'profileScreen')"><i class="fa-solid fa-user"></i><span>Profile</span></button>
+  </nav>
+</div>
+
+<!-- ========== MODALS ========== -->
+
+<!-- Create Listing -->
+<div class="modal-bg" id="createModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 style="font-size:20px;font-weight:700;margin-bottom:16px;">Create Listing</h3>
+    <div style="display:flex;gap:6px;margin-bottom:16px;">
+      <button class="tab-a active" id="ctProduct" onclick="setCreateType('product')"><i class="fa-solid fa-box" style="margin-right:4px;font-size:11px;"></i>Product</button>
+      <button class="tab-a" id="ctService" onclick="setCreateType('service')"><i class="fa-solid fa-wrench" style="margin-right:4px;font-size:11px;"></i>Service</button>
+      <button class="tab-a" id="ctTrade" onclick="setCreateType('trade')"><i class="fa-solid fa-arrow-right-arrow-left" style="margin-right:4px;font-size:11px;"></i>Barter</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <input type="text" class="input" placeholder="What are you offering?" id="newTitle">
+      <textarea class="input" placeholder="Describe it in detail..." id="newDesc" rows="3"></textarea>
+      <div style="display:flex;gap:8px;">
+        <div style="flex:1;position:relative;">
+          <input type="number" class="input" placeholder="Price" id="newPrice" style="padding-right:40px;" min="0" oninput="updatePricePreview()">
+          <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--fg4);font-size:12px;font-weight:600;">mg</span>
+        </div>
+        <select class="input" id="newComm" style="width:140px;flex-shrink:0;">
+          <option value="craft">CraftMakers</option>
+          <option value="digital">Digital</option>
+          <option value="food">Food</option>
+          <option value="education">Education</option>
+          <option value="health">Wellness</option>
+          <option value="music">Music</option>
+        </select>
+      </div>
+      <p style="font-size:11px;color:var(--fg4);" id="pricePreview"></p>
+      <input type="text" class="input" placeholder="Tags: handmade, local, food..." id="newTags">
+      <button class="btn-gold" onclick="createListing()"><i class="fa-solid fa-rocket"></i> Publish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Listing Detail -->
+<div class="modal-bg" id="detailModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="detailContent"></div>
+  </div>
+</div>
+
+<!-- Top Up Gold -->
+<div class="modal-bg" id="topUpModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--gold-glow);border:2px solid rgba(255,215,0,0.15);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;">
+        <svg width="26" height="26" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="url(#gg2)"/><text x="20" y="26" text-anchor="middle" fill="#4a3000" font-size="16" font-weight="bold">Au</text><defs><linearGradient id="gg2" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFD700"/><stop offset="100%" stop-color="#B8860B"/></linearGradient></defs></svg>
+      </div>
+      <h3 style="font-size:20px;font-weight:700;">Buy Gold</h3>
+      <p style="font-size:12px;color:var(--fg3);margin-top:4px;">Pay with M-Pesa, MTN Money, or Opay</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;" id="qaGrid"></div>
+    <input type="number" class="input" placeholder="Or enter amount" id="customTopUp" oninput="updateTopUpPreview()">
+    <div id="topUpPreview" style="display:none;background:rgba(255,215,0,0.04);border:1px solid rgba(255,215,0,0.1);border-radius:12px;padding:14px;margin:12px 0;"></div>
+    <button class="btn-gold" onclick="processTopUp()" id="topUpBtn"><i class="fa-solid fa-coins"></i> Buy Gold Now</button>
+    <p style="text-align:center;font-size:10px;color:var(--fg4);margin-top:12px;line-height:1.4;">Each token = 1mg physical gold in vault<br>Audited quarterly by Deloitte</p>
+  </div>
+</div>
+
+<!-- Send Gold -->
+<div class="modal-bg" id="sendModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 style="font-size:20px;font-weight:700;margin-bottom:16px;">Send Gold</h3>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <input type="text" class="input" placeholder="Recipient phone or address" id="sendTo">
+      <div style="position:relative;">
+        <input type="number" class="input" placeholder="Amount" id="sendAmount" style="padding-right:40px;" min="0">
+        <span style="position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--fg4);font-size:12px;font-weight:600;">mg</span>
+      </div>
+      <button class="btn-gold" onclick="processSend()"><i class="fa-solid fa-paper-plane"></i> Send</button>
+    </div>
+  </div>
+</div>
+
+<!-- Currency Picker -->
+<div class="modal-bg" id="currencyModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 style="font-size:20px;font-weight:700;margin-bottom:16px;">Display Currency</h3>
+    <div id="currencyList" style="display:flex;flex-direction:column;gap:4px;"></div>
+  </div>
+</div>
+
+<!-- P2P Trade -->
+<div class="modal-bg" id="tradeModal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <h3 style="font-size:20px;font-weight:700;margin-bottom:16px;">Propose a Trade</h3>
+    <p style="font-size:12px;color:var(--fg3);margin-bottom:14px;">Select what you offer and what you want</p>
+    <div style="display:flex;flex-direction:column;gap:12px;">
+      <div>
+        <p style="font-size:11px;color:var(--fg4);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;">You Offer</p>
+        <select class="input" id="tradeOffer"><option value="">Select your listing...</option></select>
+      </div>
+      <div style="text-align:center;color:var(--fg4);font-size:16px;"><i class="fa-solid fa-arrow-down"></i></div>
+      <div>
+        <p style="font-size:11px;color:var(--fg4);margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;">You Want</p>
+        <select class="input" id="tradeWant"><option value="">Select listing...</option></select>
+      </div>
+      <textarea class="input" placeholder="Message (optional)" id="tradeMsg" rows="2"></textarea>
+      <button class="btn-gold" onclick="proposeTrade()"><i class="fa-solid fa-handshake"></i> Propose Trade</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const RATES={NGN:1550,KES:153,GHS:12.5,ZAR:18.5,TZS:2650,UGX:3800,RWF:1280,ZMW:22,ZWL:35,CDF:2850};
+const SYMBOLS={NGN:'₦',KES:'KSh',GHS:'₵',ZAR:'R',TZS:'TSh',UGX:'USh',RWF:'FRw',ZMW:'ZK',ZWL:'ZiG',CDF:'FC'};
+const COUNTRY_MAP={'+234':'NG','+254':'KE','+233':'GH','+27':'ZA','+255':'TZ','+256':'UG','+250':'RW','+260':'ZM','+263':'ZW','+243':'CD','+225':'CI','+237':'CM'};
+const PAYMENT_METHODS={
+  NG:['Opay','Flutterwave Card','Bank Transfer'],
+  KE:['M-Pesa','Airtel Money','KCB MPesa'],
+  GH:['MTN MoMo','Vodafone Cash','AirtelTigo Money'],
+  ZA:['SnapScan','Zapper','EFT'],
+  TZ:['M-Pesa (Tigo)','Airtel Money','Halotel Money'],
+  UG:['MTN MoMo','Airtel Money','UTL MoMo'],
+  RW:['MTN MoMo','Airtel Money'],
+  ZM:['MTN MoMo','Airtel Money','Zanaco Xpress'],
+  ZW:['EcoCash','OneMoney','Innbucks'],
+  CD:['M-Pesa (DRC)','Airtel Money','Orange Money'],
+  CI:['Orange Money','MTN MoMo','Wave'],
+  CM:['MTN MoMo','Orange Money']
+};
+const GOLD_PRICE_PER_MG=74000; // $0.074 * 1e6
+
+const communities=[
+  {id:'craft',name:'CraftMakers Guild',desc:'Artisans and handmade goods creators',icon:'fa-hammer',color:'#e8a020',members:342,listings:56},
+  {id:'digital',name:'Digital Creators Hub',desc:'Designers, developers, and digital artists',icon:'fa-laptop-code',color:'#60a5fa',members:518,listings:89},
+  {id:'food',name:'Local Food Exchange',desc:'Farmers, bakers, and food producers',icon:'fa-seedling',color:'#34d399',members:276,listings:34},
+  {id:'education',name:'Knowledge Network',desc:'Tutors, mentors, and educators',icon:'fa-graduation-cap',color:'#c084fc',members:189,listings:28},
+  {id:'health',name:'Wellness Collective',desc:'Fitness trainers and wellness practitioners',icon:'fa-heart-pulse',color:'#f87171',members:156,listings:22},
+  {id:'music',name:'Sound Trade Co.',desc:'Musicians, producers, and music teachers',icon:'fa-music',color:'#fbbf24',members:203,listings:18}
+];
+
+const sellers=[
+  {addr:'0x7a3B...f92E',name:'Amara O.',phone:'+233',rep:4.8},
+  {addr:'0x1cD4...8b3A',name:'Kwame M.',phone:'+233',rep:4.9},
+  {addr:'0x9eF2...4c1D',name:'Fatima A.',phone:'+234',rep:4.5},
+  {addr:'0x3bA8...7e5F',name:'Joseph N.',phone:'+254',rep:5.0},
+  {addr:'0x5dC1...2a8E',name:'Amina K.',phone:'+254',rep:4.7},
+  {addr:'0x8fE3...9d2B',name:'Thabo S.',phone:'+27',rep:4.6}
+];
+
+let listings=[
+  {id:1,type:'product',title:'Hand-Carved Walnut Bowl',desc:'One-of-a-kind walnut wood bowl, hand-turned on a lathe. Food-safe finish. 12 inches diameter.',price:1081,comm:'craft',seller:sellers[0],tags:['woodwork','handmade','kitchen'],img:'https://picsum.photos/seed/bowl42/600/400.jpg'},
+  {id:2,type:'service',title:'Custom Logo Design Package',desc:'Full brand identity: logo, colors, typography, social media kit. 3 revision rounds included.',price:2027,comm:'digital',seller:sellers[1],tags:['design','branding','logo'],img:'https://picsum.photos/seed/logo99/600/400.jpg'},
+  {id:3,type:'product',title:'Organic Sourdough Starter Kit',desc:'Active sourdough starter with 50g culture, feeding instructions, and recipe booklet for beginners.',price:270,comm:'food',seller:sellers[2],tags:['organic','baking','starter'],img:'https://picsum.photos/seed/bread77/600/400.jpg'},
+  {id:4,type:'service',title:'Python Programming Tutoring',desc:'1-on-1 Python sessions. From basics to data science. Flexible scheduling, 1 hour per session.',price:676,comm:'education',seller:sellers[3],tags:['programming','python','tutoring'],img:'https://picsum.photos/seed/code55/600/400.jpg'},
+  {id:5,type:'trade',title:'Guitar Lessons for Web Development',desc:'4 guitar lessons (beginner to intermediate) in exchange for a simple portfolio website.',price:0,comm:'music',seller:sellers[4],tags:['music','web-dev','barter'],img:'https://picsum.photos/seed/guitar33/600/400.jpg'},
+  {id:6,type:'product',title:'Ceramic Tea Set — 4 Cups',desc:'Hand-thrown stoneware tea set with 4 cups and teapot. Ash grey glaze with copper accents.',price:1622,comm:'craft',seller:sellers[5],tags:['ceramic','tea','handmade'],img:'https://picsum.photos/seed/tea88/600/400.jpg'},
+  {id:7,type:'service',title:'Personal Yoga & Meditation Plan',desc:'Customized 8-week yoga and meditation program. Video guides and weekly check-ins.',price:811,comm:'health',seller:sellers[1],tags:['yoga','meditation','wellness'],img:'https://picsum.photos/seed/yoga44/600/400.jpg'},
+  {id:8,type:'product',title:'Raw Wildflower Honey — 2 Jars',desc:'Unfiltered raw honey from local wildflowers. Two 16oz jars. Harvested this season.',price:405,comm:'food',seller:sellers[2],tags:['honey','organic','local'],img:'https://picsum.photos/seed/honey66/600/400.jpg'},
+  {id:9,type:'service',title:'Smart Contract Audit',desc:'Security audit for Solidity contracts. Detailed report with vulnerability analysis.',price:6757,comm:'digital',seller:sellers[3],tags:['solidity','audit','security'],img:'https://picsum.photos/seed/audit22/600/400.jpg'},
+  {id:10,type:'trade',title:'Farm Eggs for Knitted Scarf',desc:'Weekly dozen farm-fresh eggs for one month in exchange for a hand-knitted wool scarf.',price:0,comm:'food',seller:sellers[4],tags:['eggs','knitting','barter'],img:'https://picsum.photos/seed/eggs11/600/400.jpg'},
+  {id:11,type:'product',title:'Handwoven Macrame Wall Hanging',desc:'Large bohemian-style macrame piece. Cotton rope, 36 inches wide.',price:1216,comm:'craft',seller:sellers[5],tags:['macrame','decor','handmade'],img:'https://picsum.photos/seed/macra55/600/400.jpg'},
+  {id:12,type:'service',title:'Music Production & Mixing',desc:'Professional mixing and mastering for your song or EP. Stem processing included.',price:2703,comm:'music',seller:sellers[0],tags:['production','mixing','mastering'],img:'https://picsum.photos/seed/studio78/600/400.jpg'}
+];
+
+let historyData=[];
+let myCreatedListings=[];
+let nextId=13;
+
+// ==================== STATE ====================
+let userPhone='';
+let userCountry='NG';
+let userCurrency='NGN';
+let goldBalance=0;
+let userAddress='';
+let currentFilter='all';
+let selectedComm=null;
+let createType='product';
+let prevScreen='homeScreen';
+let screenStack=[];
+
+// ==================== NAVIGATION ====================
+function goScreen(id){
+  const cur=document.querySelector('.screen:not(.hidden)');
+  if(cur){cur.classList.add('hidden');screenStack.push(cur.id)}
+  const next=document.getElementById(id);
+  if(next){next.classList.remove('hidden');next.scrollTop=0}
+  prevScreen=cur?cur.id:id;
+}
+function goBack(){
+  const prev=screenStack.pop();
+  if(!prev)return;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(prev).classList.remove('hidden');
+}
+function navTo(btn,id){
+  screenStack=[];
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(id==='walletScreen')renderWalletTx();
+  if(id==='commScreen')renderCommunities();
+  if(id==='myListingsScreen')renderMyListings();
+  if(id==='historyScreen')renderHistory();
+}
+
+// ==================== TOAST ====================
+function toast(msg,type='info'){
+  const box=document.getElementById('toastBox');
+  const icons={success:'fa-check-circle',error:'fa-exclamation-circle',info:'fa-info-circle'};
+  const t=document.createElement('div');
+  t.className=`toast toast-${type}`;
+  t.innerHTML=`<i class="fa-solid ${icons[type]}"></i><span>${msg}</span>`;
+  box.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+// ==================== LOGIN ====================
+let otpCode='';
+function requestOTP(){
+  const code=document.getElementById('countryCode').value;
+  const num=document.getElementById('phoneInput').value.replace(/\s/g,'');
+  if(num.length<7){toast('Enter a valid phone number','error');return}
+  userPhone=code+num;
+  userCountry=COUNTRY_MAP[code]||'NG';
+  userCurrency=Object.keys(RATES).find(k=>COUNTRY_MAP[code]===k)||'NGN';
+  document.getElementById('displayPhone').textContent=userPhone;
+  otpCode='123456';
+  toast('Code sent to '+userPhone,'success');
+  document.getElementById('loginStep1').style.display='none';
+  document.getElementById('loginStep2').style.display='block';
+  document.querySelector('#otpGrid .otp-digit').focus();
+  startResend();
+}
+function verifyOTP(){
+  const digits=document.querySelectorAll('#otpGrid .otp-digit');
+  const entered=Array.from(digits).map(d=>d.value).join('');
+  if(entered.length!==6){toast('Enter the full 6-digit code','error');return}
+  if(entered!==otpCode){toast('Invalid code','error');digits.forEach(d=>{d.value='';d.style.borderColor='var(--danger)'});setTimeout(()=>digits.forEach(d=>d.style.borderColor=''),800);digits[0].focus();return}
+  const isNew=!localStorage.getItem('tc_wallet');
+  if(isNew){document.getElementById('loginStep2').style.display='none';document.getElementById('loginStep3').style.display='block';document.querySelector('#pinGrid .otp-digit').focus()}
+  else{completeLogin()}
+}
+function setPin(){
+  const digits=document.querySelectorAll('#pinGrid .otp-digit');
+  const pin=Array.from(digits).map(d=>d.value).join('');
+  if(pin.length!==6){toast('Enter a 6-digit PIN','error');return}
+  const w=ethers?ethers.Wallet.createRandom():{address:'0x'+Array.from({length:40},()=>Math.floor(Math.random()*16).toString(16)).join('')};
+  userAddress=w.address||w;
+  goldBalance=0;
+  localStorage.setItem('tc_wallet','encrypted_demo');
+  localStorage.setItem('tc_phone',userPhone);
+  localStorage.setItem('tc_country',userCountry);
+  localStorage.setItem('tc_currency',userCurrency);
+  completeLogin();
+}
+function completeLogin(){
+  const short=userAddress.slice(0,6)+'...'+userAddress.slice(-4);
+  document.getElementById('homeUserName').textContent=userPhone;
+  document.getElementById('avatarBtn').textContent=userPhone.charAt(userPhone.length-1);
+  document.getElementById('profileAvatar').textContent=userPhone.charAt(userPhone.length-1);
+  document.getElementById('profileName').textContent=userPhone;
+  document.getElementById('profileAddr').textContent=short;
+  document.getElementById('profileCurrency').textContent=userCurrency;
+  updateGoldUI();
+  renderListings();
+  renderWalletTx();
+  goScreen('homeScreen');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector('.nav-btn[data-s="homeScreen"]').classList.add('active');
+  toast('Welcome to TradeChain!','success');
+}
+function backToPhone(){document.getElementById('loginStep2').style.display='none';document.getElementById('loginStep1').style.display='block'}
+function startResend(){let s=30;const b=document.getElementById('resendBtn'),t=document.getElementById('resendTimer');b.style.display='none';t.style.display='inline';const i=setInterval(()=>{s--;t.textContent=`(${s}s)`;if(s<=0){clearInterval(i);b.style.display='inline';t.style.display='none'}},1000)}
+function resendOTP(){otpCode='123456';toast('New code sent','success');startResend()}
+function otpNext(el,i){el.value=el.value.replace(/[^0-9]/g,'');if(el.value&&i<5)el.parentElement.children[i+1].focus()}
+function otpBack(e,el,i){if(e.key==='Backspace'&&!el.value&&i>0)el.parentElement.children[i-1].focus()}
+function showAdvancedWallet(){toast('Connect via WalletConnect (coming soon)','info')}
+function logout(){localStorage.removeItem('tc_wallet');localStorage.removeItem('tc_phone');location.reload()}
+
+// ==================== GOLD PRICING ====================
+function goldToLocal(mg){const r=RATES[userCurrency]||1550;const usd=(mg*GOLD_PRICE_PER_MG)/1e12;return Math.round(usd*r)}
+function goldToUsd(mg){return(mg*GOLD_PRICE_PER_MG)/1e12}
+function formatLocal(amt){return(SYMBOLS[userCurrency]||'₦')+amt.toLocaleString()}
+function formatGoldPrice(mg){
+  if(mg===0)return'<span class="gold-text" style="font-weight:700;font-size:15px;">Barter</span>';
+  const local=goldToLocal(mg);
+  const grams=(mg/1000);
+  const label=mg>=1000?grams.toFixed(1)+'g':mg+'mg';
+  return`<span class="gold-text" style="font-weight:700;font-size:15px;">${label} gold</span><span style="font-size:11px;color:var(--fg4);margin-left:4px;">(${formatLocal(local)})</span>`;
+}
+function updateGoldUI(){
+  const g=goldBalance;
+  document.getElementById('homeGoldBal').textContent=g.toLocaleString()+' mg';
+  document.getElementById('homeGoldLocal').textContent=formatLocal(goldToLocal(g));
+  document.getElementById('walletGold').textContent=g.toLocaleString()+' mg';
+  document.getElementById('walletGoldGrams').textContent=(g/1000).toFixed(3)+' grams';
+  document.getElementById('walletLocal').textContent=formatLocal(goldToLocal(g));
+  document.getElementById('walletUsd').textContent='$'+goldToUsd(g).toFixed(2);
+}
+function updatePricePreview(){
+  const mg=parseInt(document.getElementById('newPrice').value)||0;
+  const p=document.getElementById('pricePreview');
+  if(mg<=0){p.textContent='';return}
+  p.textContent=`≈ ${(mg/1000).toFixed(3)}g gold ≈ ${formatLocal(goldToLocal(mg))} ($${goldToUsd(mg).toFixed(2)})`;
+}
+
+// ==================== LISTINGS ====================
+function renderListings(){
+  const q=(document.getElementById('searchInput')?.value||'').toLowerCase();
+  let filtered=listings.filter(l=>{
+    const tf=currentFilter==='all'||l.type===currentFilter;
+    const sf=!q||l.title.toLowerCase().includes(q)||l.desc.toLowerCase().includes(q)||l.tags.some(t=>t.includes(q));
+    const cf=!selectedComm||l.comm===selectedComm;
+    return tf&&sf&&cf;
+  });
+  const c=document.getElementById('listingsContainer');
+  const e=document.getElementById('emptyState');
+  if(!filtered.length){c.innerHTML='';e.style.display='block';return}
+  e.style.display='none';
+  c.innerHTML=filtered.map(l=>{
+    const cm=communities.find(x=>x.id===l.comm);
+    const bc=l.type==='product'?'badge-product':l.type==='service'?'badge-service':'badge-trade';
+    const tl=l.type.charAt(0).toUpperCase()+l.type.slice(1);
+    return`<div class="card listing-card" onclick="openDetail(${l.id})" style="display:flex;gap:12px;padding:12px;">
+      <img src="${l.img}" style="width:90px;height:90px;border-radius:10px;object-fit:cover;flex-shrink:0;" loading="lazy" onerror="this.style.background='var(--card2)'">
+      <div style="flex:1;min-width:0;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+          <span class="badge ${bc}">${tl}</span>
+          ${cm?`<span style="font-size:10px;color:var(--fg4);">${cm.name.split(' ')[0]}</span>`:''}
+        </div>
+        <h4 style="font-size:14px;font-weight:600;line-height:1.3;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.title}</h4>
+        <p style="font-size:12px;color:var(--fg3);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${l.desc}</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px;">
+          ${formatGoldPrice(l.price)}
+          <span style="font-size:10px;color:var(--fg4);">${l.seller.name}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function filterListings(){renderListings()}
+function setFilter(btn,f){currentFilter=f;btn.parentElement.querySelectorAll('.tab-a').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderListings()}
+
+// ==================== DETAIL ====================
+function openDetail(id){
+  const l=listings.find(x=>x.id===id);if(!l)return;
+  const cm=communities.find(x=>x.id===l.comm);
+  const bc=l.type==='product'?'badge-product':l.type==='service'?'badge-service':'badge-trade';
+  const tl=l.type.charAt(0).toUpperCase()+l.type.slice(1);
+  const stars='★'.repeat(Math.floor(l.seller.rep))+(l.seller.rep%1>=0.5?'½':'');
+  document.getElementById('detailContent').innerHTML=`
+    <img src="${l.img}" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:14px;" onerror="this.style.background='var(--card2)';this.style.height='200px'">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"><span class="badge ${bc}">${tl}</span></div>
+    <h3 style="font-size:20px;font-weight:700;margin-bottom:8px;">${l.title}</h3>
+    <p style="font-size:13px;color:var(--fg3);line-height:1.6;margin-bottom:14px;">${l.desc}</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+      <div>${formatGoldPrice(l.price)}</div>
+      <div style="text-align:right;">
+        <div style="font-size:13px;font-weight:600;">${l.seller.name}</div>
+        <div style="font-size:11px;color:var(--gold);">${stars} ${l.seller.rep}</div>
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">${l.tags.map(t=>`<span style="padding:3px 10px;border-radius:16px;font-size:11px;background:rgba(255,255,255,0.04);color:var(--fg3);border:1px solid var(--border);">#${t}</span>`).join('')}</div>
+    ${cm?`<div class="card" style="padding:12px;margin-bottom:14px;display:flex;align-items:center;gap:10px;font-size:13px;"><i class="${cm.icon}" style="color:${cm.color};font-size:18px;"></i><div><div style="font-weight:600;">${cm.name}</div><div style="font-size:11px;color:var(--fg4);">${cm.members} members</div></div></div>`:''}
+    <div style="display:flex;gap:10px;">
+      <button class="btn-gold" style="flex:1;" onclick="buyListing(${l.id})"><i class="fa-solid fa-cart-shopping"></i> ${l.price===0?'Propose Swap':'Buy Now'}</button>
+      <button class="btn-outline" style="padding:12px 16px;" onclick="addToTrade(${l.id})"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+    </div>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+function buyListing(id){
+  const l=listings.find(x=>x.id===id);if(!l)return;
+  if(l.price===0){closeModal('detailModal');openTradeModalFor(id);return}
+  if(goldBalance<l.price){toast('Not enough gold. Top up your wallet first.','error');return}
+  goldBalance-=l.price;
+  historyData.unshift({type:'purchase',title:l.title,amount:'-'+l.price+' mg',party:l.seller.name,time:'Just now',hash:'0x'+Math.random().toString(16).substr(2,8)});
+  updateGoldUI();renderWalletTx();closeModal('detailModal');
+  toast('Purchase complete! Gold transferred on Base.','success');
+}
+function addToTrade(id){closeModal('detailModal');openTradeModalFor(id)}
+
+// ==================== CREATE LISTING ====================
+function showCreate(){document.getElementById('createModal').classList.add('open')}
+function setCreateType(t){createType=t;['Product','Service','Trade'].forEach(x=>document.getElementById('ct'+x).classList.toggle('active',x.toLowerCase()===t))}
+function createListing(){
+  const title=document.getElementById('newTitle').value.trim();
+  const desc=document.getElementById('newDesc').value.trim();
+  const price=parseInt(document.getElementById('newPrice').value)||0;
+  const comm=document.getElementById('newComm').value;
+  const tags=document.getElementById('newTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+  if(!title){toast('Enter a title','error');return}
+  if(!desc){toast('Enter a description','error');return}
+  if(createType!=='trade'&&price<=0){toast('Enter a price in mg','error');return}
+  const l={id:nextId++,type:createType,title,desc,price,comm,seller:{addr:userAddress.slice(0,6)+'...'+userAddress.slice(-4),name:'You',phone:userPhone,rep:4.8},tags,img:`https://picsum.photos/seed/user${nextId}/600/400.jpg`};
+  listings.unshift(l);myCreatedListings.unshift(l);
+  historyData.unshift({type:'listing',title,amount:price===0?'Barter':price+' mg',time:'Just now',hash:'—'});
+  closeModal('createModal');toast('Listing published on Base Network','success');
+  document.getElementById('newTitle').value='';document.getElementById('newDesc').value='';document.getElementById('newPrice').value='';document.getElementById('newTags').value='';document.getElementById('pricePreview').textContent='';
+  renderListings();renderWalletTx();
+}
+
+// ==================== COMMUNITIES ====================
+function renderCommunities(){
+  const g=document.getElementById('commGrid');
+  g.innerHTML=communities.map(c=>`
+    <div class="card" style="padding:16px;display:flex;gap:14px;align-items:center;cursor:pointer;${selectedComm===c.id?'border-color:rgba(232,160,32,0.4);box-shadow:0 0 20px rgba(232,160,32,0.08);':''}" onclick="selectComm('${c.id}')">
+      <div style="width:46px;height:46px;border-radius:13px;background:${c.color}15;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fa-solid ${c.icon}" style="font-size:18px;color:${c.color};"></i>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <h4 style="font-size:15px;font-weight:600;margin-bottom:2px;">${c.name}</h4>
+        <p style="font-size:12px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.desc}</p>
+        <div style="display:flex;gap:12px;margin-top:4px;font-size:11px;color:var(--fg4);">
+          <span><i class="fa-solid fa-users" style="margin-right:3px;"></i>${c.members}</span>
+          <span><i class="fa-solid fa-tag" style="margin-right:3px;"></i>${c.listings}</span>
+        </div>
+      </div>
+      <i class="fa-solid fa-chevron-right" style="color:var(--fg4);font-size:12px;"></i>
+    </div>`).join('');
+}
+function selectComm(id){
+  if(selectedComm===id){selectedComm=null;document.getElementById('commDetail').style.display='none';renderCommunities();renderListings();return}
+  selectedComm=id;renderCommunities();
+  const c=communities.find(x=>x.id===id);
+  const joined=localStorage.getItem('cj_'+id);
+  document.getElementById('commDetail').style.display='block';
+  document.getElementById('commDetail').innerHTML=`
+    <div class="card" style="padding:20px;border-color:rgba(232,160,32,0.12);">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;">
+        <div style="width:56px;height:56px;border-radius:16px;background:${c.color}15;display:flex;align-items:center;justify-content:center;">
+          <i class="fa-solid ${c.icon}" style="font-size:24px;color:${c.color};"></i>
+        </div>
+        <div>
+          <h3 style="font-size:18px;font-weight:700;">${c.name}</h3>
+          <p style="font-size:12px;color:var(--fg3);">${c.members} members · ${c.listings} listings</p>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--fg3);line-height:1.5;margin-bottom:14px;">${c.desc}</p>
+      <button class="btn-gold" onclick="joinComm('${id}')" id="cjBtn_${id}" ${joined?'style="background:rgba(16,185,129,0.15);color:#34d399;border:1px solid rgba(16,185,129,0.3);"':'"'}>${joined?'Joined':'Join Community'}</button>
+    </div>`;
+  renderListings();
+}
+function joinComm(id){localStorage.setItem('cj_'+id,'1');toast('Joined community!','success');selectComm(id)}
+
+// ==================== WALLET / TOP UP ====================
+function renderWalletTx(){
+  const c=document.getElementById('walletTxList');
+  if(!historyData.length){c.innerHTML='<p style="text-align:center;color:var(--fg4);padding:24px;font-size:13px;">No activity yet</p>';return}
+  const icons={purchase:{i:'fa-arrow-down',c:'#f87171'},sale:{i:'fa-arrow-up',c:'#34d399'},listing:{i:'fa-tag',c:'var(--accent)'},trade:{i:'fa-arrow-right-arrow-left',c:'#60a5fa'},topup:{i:'fa-arrow-down',c:'var(--gold)'}};
+  c.innerHTML=historyData.slice(0,15).map(h=>{
+    const t=icons[h.type]||icons.listing;
+    return`<div class="card" style="padding:12px;display:flex;align-items:center;gap:12px;">
+      <div style="width:36px;height:36px;border-radius:10px;background:${t.c}12;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+        <i class="fa-solid ${t.i}" style="color:${t.c};font-size:14px;"></i>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <p style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.title}</p>
+        <p style="font-size:11px;color:var(--fg4);">${h.time}</p>
+      </div>
+      <span style="font-size:13px;font-weight:600;font-family:'Space Grotesk';color:${t.c};white-space:nowrap;">${h.amount}</span>
+    </div>`;
+  }).join('');
+}
+function showTopUp(){
+  const methods=PAYMENT_METHODS[userCountry]||['Mobile Money','Card','Bank Transfer'];
+  const syms=[1000,2000,5000,10000,25000,50000];
+  const g=document.getElementById('qaGrid');
+  g.innerHTML=syms.map(a=>{
+    const mg=Math.floor((a/RATES[userCurrency]*1e6)/GOLD_PRICE_PER_MG);
+    return`<button class="qa-btn" onclick="setTopUp(${a},this)"><div style="font-weight:700;font-size:14px;">${formatLocal(a)}</div><div style="font-size:10px;color:var(--fg4);margin-top:2px;">${mg.toLocaleString()} mg</div></button>`;
+  }).join('');
+  document.getElementById('customTopUp').value='';
+  document.getElementById('topUpPreview').style.display='none';
+  document.getElementById('topUpModal').classList.add('open');
+}
+let topUpAmt=0;
+function setTopUp(amt,btn){
+  topUpAmt=amt;document.getElementById('customTopUp').value=amt;
+  document.querySelectorAll('.qa-btn').forEach(b=>b.classList.remove('sel'));if(btn)btn.classList.add('sel');
+  updateTopUpPreview();
+}
+function updateTopUpPreview(){
+  const v=parseInt(document.getElementById('customTopUp').value)||0;topUpAmt=v;
+  const p=document.getElementById('topUpPreview');
+  if(v<100){p.style.display='none';return}
+  p.style.display='block';
+  const mg=Math.floor((v/RATES[userCurrency]*1e6)/GOLD_PRICE_PER_MG);
+  p.innerHTML=`<div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;"><span style="color:var(--fg3);">You pay</span><span style="font-weight:700;">${formatLocal(v)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;"><span style="color:var(--fg3);">You receive</span><span style="font-weight:700;color:var(--gold);">${mg.toLocaleString()} mg</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0;"><span style="color:var(--fg3);">In grams</span><span style="font-weight:600;">${(mg/1000).toFixed(3)} g</span></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:3px 0;"><span style="color:var(--fg4);">Payment</span><span style="color:var(--fg4);">${(PAYMENT_METHODS[userCountry]||['Mobile Money'])[0]}</span></div>`;
+}
+function processTopUp(){
+  if(topUpAmt<100){toast('Minimum amount is '+formatLocal(100),'error');return}
+  const mg=Math.floor((topUpAmt/RATES[userCurrency]*1e6)/GOLD_PRICE_PER_MG);
+  if(mg<10){toast('Amount too small','error');return}
+  const btn=document.getElementById('topUpBtn');btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner spin"></i> Processing...';
+  setTimeout(()=>{
+    goldBalance+=mg;
+    historyData.unshift({type:'topup',title:`Bought ${mg.toLocaleString()} mg gold`,amount:'+'+mg.toLocaleString()+' mg',time:'Just now',hash:'0x'+Math.random().toString(16).substr(2,8)});
+    updateGoldUI();renderWalletTx();closeModal('topUpModal');
+    btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-coins"></i> Buy Gold Now';
+    toast(`${mg.toLocaleString()} mg gold added to your wallet!`,'success');
+  },2000);
+}
+function showSend(){document.getElementById('sendModal').classList.add('open')}
+function processSend(){
+  const to=document.getElementById('sendTo').value.trim();const amt=parseInt(document.getElementById('sendAmount').value)||0;
+  if(!to){toast('Enter recipient','error');return}
+  if(amt<=0){toast('Enter amount','error');return}
+  if(amt>goldBalance){toast('Insufficient gold','error');return}
+  goldBalance-=amt;
+  historyData.unshift({type:'trade',title:`Sent ${amt} mg to ${to.slice(0,10)}`,amount:'-'+amt+' mg',time:'Just now',hash:'0x'+Math.random().toString(16).substr(2,8)});
+  updateGoldUI();renderWalletTx();closeModal('sendModal');
+  document.getElementById('sendTo').value='';document.getElementById('sendAmount').value='';
+  toast('Gold sent successfully!','success');
+}
+
+// ==================== P2P TRADE ====================
+function openTradeModalFor(wantId){
+  const s=document.getElementById('tradeOffer');
+  const w=document.getElementById('tradeWant');
+  s.innerHTML='<option value="">Select your listing...</option>'+myCreatedListings.map(l=>`<option value="${l.id}">${l.title}</option>`).join('');
+  w.innerHTML='<option value="">Select listing...</option>'+listings.filter(l=>l.id!==wantId).map(l=>`<option value="${l.id}">${l.title}</option>`).join('');
+  if(wantId)w.value=wantId;
+  document.getElementById('tradeModal').classList.add('open');
+}
+function proposeTrade(){
+  const o=document.getElementById('tradeOffer').value;const w=document.getElementById('tradeWant').value;
+  if(!o&&!w){toast('Select listings for the trade','error');return}
+  const oName=o?listings.find(l=>l.id==o)?.title:'?';const wName=w?listings.find(l=>l.id==w)?.title:'?';
+  historyData.unshift({type:'trade',title:`${oName} ↔ ${wName}`,amount:'Proposed',time:'Just now',hash:'0x'+Math.random().toString(16).substr(2,8)});
+  closeModal('tradeModal');renderWalletTx();toast('Trade proposal sent on Base!','success');
+}
+
+// ==================== MY LISTINGS ====================
+function renderMyListings(){
+  const g=document.getElementById('myListingsGrid');const e=document.getElementById('myListingsEmpty');
+  if(!myCreatedListings.length){g.innerHTML='';e.style.display='block';return}
+  e.style.display='none';
+  g.innerHTML=myCreatedListings.map(l=>{
+    const bc=l.type==='product'?'badge-product':l.type==='service'?'badge-service':'badge-trade';
+    return`<div class="card" style="padding:12px;display:flex;gap:12px;align-items:center;">
+      <img src="${l.img}" style="width:60px;height:60px;border-radius:10px;object-fit:cover;flex-shrink:0;" loading="lazy">
+      <div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;margin-bottom:3px;"><span class="badge ${bc}">${l.type}</span><span style="font-size:10px;color:var(--fg4);">Active</span></div><p style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${l.title}</p><div style="margin-top:4px;">${formatGoldPrice(l.price)}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ==================== HISTORY ====================
+function renderHistory(){
+  const c=document.getElementById('historyList');
+  if(!historyData.length){c.innerHTML='<p style="text-align:center;color:var(--fg4);padding:24px;font-size:13px;">No transactions yet</p>';return}
+  const icons={purchase:{i:'fa-arrow-down',c:'#f87171',l:'Purchase'},sale:{i:'fa-arrow-up',c:'#34d399',l:'Sale'},listing:{i:'fa-tag',c:'var(--accent)',l:'Listed'},trade:{i:'fa-arrow-right-arrow-left',c:'#60a5fa',l:'Trade'},topup:{i:'fa-arrow-down',c:'var(--gold)',l:'Top Up'}};
+  c.innerHTML=historyData.map(h=>{
+    const t=icons[h.type]||icons.listing;
+    return`<div class="card" style="padding:12px;display:flex;align-items:center;gap:12px;">
+      <div style="width:36px;height:36px;border-radius:10px;background:${t.c}12;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid ${t.i}" style="color:${t.c};font-size:14px;"></i></div>
+      <div style="flex:1;min-width:0;"><p style="font-size:10px;color:${t.c};font-weight:600;text-transform:uppercase;letter-spacing:.04em;">${t.l}</p><p style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${h.title}</p><p style="font-size:11px;color:var(--fg4);">${h.time}${h.hash!=='—'?' · '+h.hash:''}</p></div>
+      <span style="font-size:13px;font-weight:600;font-family:'Space Grotesk';color:${t.c};white-space:nowrap;">${h.amount}</span>
+    </div>`;
+  }).join('');
+}
+
+// ==================== CURRENCY PICKER ====================
+function showCurrencyPicker(){
+  const c=document.getElementById('currencyList');
+  const available=RATES[userCountry]?[userCountry]:Object.keys(RATES);
+  c.innerHTML=Object.entries(RATES).map(([code,rate])=>{
+    const active=code===userCurrency;
+    return`<button onclick="setCurrency('${code}')" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 4px;background:none;border:none;border-bottom:1px solid var(--border);color:var(--fg);font-size:14px;cursor:pointer;">
+      <span>${SYMBOLS[code]} ${code} <span style="color:var(--fg4);font-size:12px;">(${code==='NGN'?'Nigeria':code==='KES'?'Kenya':code==='GHS'?'Ghana':code==='ZAR'?'South Africa':code==='TZS'?'Tanzania':code==='UGX'?'Uganda':code==='RWF'?'Rwanda':code==='ZMW'?'Zambia':code==='ZWL'?'Zimbabwe':code==='CDF'?'DRC':code})</span></span>
+      ${active?'<i class="fa-solid fa-check" style="color:var(--accent);"></i>':''}
+    </button>`;
+  }).join('');
+  document.getElementById('currencyModal').classList.add('open');
+}
+function setCurrency(code){userCurrency=code;localStorage.setItem('tc_currency',code);document.getElementById('profileCurrency').textContent=code;updateGoldUI();closeModal('currencyModal');toast('Currency set to '+code,'info')}
+
+// ==================== MODAL HELPERS ====================
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+document.querySelectorAll('.modal-bg').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')})});
+
+// ==================== INIT ====================
+(function init(){
+  // Check if returning user
+  if(localStorage.getItem('tc_wallet')){
+    userPhone=localStorage.getItem('tc_phone')||'+234 801 000 0000';
+    userCountry=localStorage.getItem('tc_country')||'NG';
+    userCurrency=localStorage.getItem('tc_currency')||'NGN';
+    userAddress='0x'+Array.from({length:40},()=>Math.floor(Math.random()*16).toString(16)).join('');
+    goldBalance=43200; // Demo balance
+    completeLogin();
+    return;
+  }
+  // Show splash
+  document.getElementById('splashScreen').classList.remove('hidden');
+})();
+
+// ==================== SERVICE WORKER (PWA) ====================
+if('serviceWorker' in navigator){
+  const swCode=`
+    const CACHE='tradechain-v1';
+    const URLS=['/'];
+    self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS)));self.skipWaiting()});
+    self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim()});
+    self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(resp=>{if(resp.status===200){const c=resp.clone();caches.open(CACHE).then(cache=>cache.put(e.request,c))}return resp}).catch(()=>caches.match('/')))});
+  `;
+  const blob=new Blob([swCode],{type:'application/javascript'});
+  navigator.serviceWorker.register(URL.createObjectURL(blob)).catch(()=>{});
+}
+</script>
+
+<!-- Minimal ethers shim for wallet creation (removed in production, use real SDK) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+</body>
+</html>
